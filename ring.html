@@ -7,6 +7,281 @@
     <meta name="description" content="Mood ring that selects and restyles lines of verse based on cursor position, looping over random nonlinear versions of a decade-old personal poem.">
     <link rel="stylesheet" href="styles.css">
     <script src="nav.js" defer></script>
+    <style>
+        /* Mood Ring — interaction-area + layout styles (was injected at runtime) */
+        /* 2-column layout */
+        .mood-ring-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-unit);
+            margin-bottom: var(--spacing-unit);
+            align-items: stretch;
+        }
+
+        /* Make controls fit within column */
+        .settings {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            width: 100%;
+            height: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .settings h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .settings label {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .settings input[type="checkbox"] {
+            margin-right: 0.5rem;
+        }
+
+        .introduction {
+            height: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .introduction h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .introduction p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .interaction-area {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: crosshair;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .poem-line {
+            position: absolute;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            line-height: 1.5;
+            font-weight: 500;
+            max-width: 80%;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            z-index: 1000;
+            pointer-events: none;
+            user-select: none;
+            transform: translate(-50%, -50%);
+            transition: left 0.1s ease-out, top 0.1s ease-out, background-color 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            hyphens: auto;
+            padding: 10px 16px;
+            letter-spacing: 0.01em;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-width: 250px;
+        }
+
+        .number-display {
+            position: absolute;
+            font-family: var(--font-primary);
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--color-text);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            will-change: transform;
+            mix-blend-mode: difference;
+            z-index: 90;
+            pointer-events: none;
+            font-size: 0.75rem;
+            text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
+            letter-spacing: 0.05em;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            opacity: 0.85;
+        }
+
+        .trail {
+            opacity: 0;
+            animation: fadeTrail 0.8s forwards;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.8s forwards;
+        }
+
+        @keyframes fadeTrail {
+            0% {
+                opacity: 0.8;
+                transform: scale(1) translate(-50%, -50%);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5) translate(-100%, -100%);
+            }
+        }
+
+        @keyframes fadeOut {
+            0% { 
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% { 
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+                background-color: rgba(0, 0, 0, 0);
+            }
+        }
+
+        /* Styling for instant mode */
+        .instant-mode .poem-line {
+            transition: none !important;
+        }
+
+        .progress-tracker {
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: var(--spacing-unit);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-tracker h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .tracker-container {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.3) rgba(0, 0, 0, 0.2);
+        }
+
+        .tracker-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .tracker-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .tracker-container::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+        }
+
+        .tracker-entry {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding-left: 1rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .tracker-entry:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .tracker-position {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-bottom: 0.25rem;
+            display: flex;
+            justify-content: space-between;
+            letter-spacing: 0.02em;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .tracker-fragment {
+            font-style: italic;
+            margin-top: 0.25rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            letter-spacing: 0.01em;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* For mobile screens */
+        @media (max-width: 768px) {
+            .mood-ring-layout {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .settings {
+                width: 100%;
+                height: auto;
+                max-width: 100%;
+                align-items: flex-start;
+                padding: 1.5rem;
+            }
+
+            .settings h3 {
+                align-self: center;
+            }
+
+            .settings label {
+                margin-bottom: 0.7rem;
+                width: 100%;
+            }
+
+            .interaction-area {
+                height: 200px;
+            }
+
+            .introduction {
+                width: 100%;
+                height: auto;
+                padding: 1.5rem;
+            }
+
+            .poem-line {
+                font-size: 0.85rem;
+                max-width: 90%;
+                min-width: 200px;
+                padding: 8px 14px;
+            }
+
+            .tracker-container {
+                max-height: 180px;
+            }
+        }
+    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -505,283 +780,7 @@
                 
                 // Initialize event listeners
                 function init() {
-                    // Add interaction area styles and layout styles
-                    const style = document.createElement('style');
-                    style.textContent = `
-                        /* 2-column layout */
-                        .mood-ring-layout {
-                            display: grid;
-                            grid-template-columns: 1fr 1fr;
-                            gap: var(--spacing-unit);
-                            margin-bottom: var(--spacing-unit);
-                            align-items: stretch;
-                        }
-                        
-                        /* Make controls fit within column */
-                        .settings {
-                            display: flex;
-                            flex-direction: column;
-                            justify-content: flex-start;
-                            width: 100%;
-                            height: 100%;
-                            padding: 1rem;
-                            background: rgba(0, 0, 0, 0.2);
-                            border-radius: 8px;
-                            border: 1px solid rgba(255, 255, 255, 0.1);
-                        }
-                        
-                        .settings h3 {
-                            margin-top: 0;
-                            margin-bottom: 1rem;
-                            font-size: 1.1rem;
-                            text-align: center;
-                        }
-                        
-                        .settings label {
-                            margin-bottom: 0.8rem;
-                            font-size: 0.95rem;
-                            display: flex;
-                            align-items: center;
-                        }
-                        
-                        .settings input[type="checkbox"] {
-                            margin-right: 0.5rem;
-                        }
-                        
-                        .introduction {
-                            height: 100%;
-                            padding: 1rem;
-                            background: rgba(0, 0, 0, 0.2);
-                            border-radius: 8px;
-                            border: 1px solid rgba(255, 255, 255, 0.1);
-                            display: flex;
-                            flex-direction: column;
-                        }
-                        
-                        .introduction h2 {
-                            margin-top: 0;
-                            font-size: 1.2rem;
-                            margin-bottom: 0.8rem;
-                        }
-                        
-                        .introduction p {
-                            font-size: 0.95rem;
-                            line-height: 1.6;
-                            margin-bottom: 0.8rem;
-                        }
-                        
-                        .interaction-area {
-                            position: relative;
-                            width: 100%;
-                            height: 300px;
-                            background: rgba(0, 0, 0, 0.3);
-                            border-radius: 8px;
-                            margin: 1.5rem 0;
-                            border: 1px solid rgba(255, 255, 255, 0.2);
-                            cursor: crosshair;
-                            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
-                            overflow: hidden;
-                        }
-                        
-                        .poem-line {
-                            position: absolute;
-                            font-size: clamp(0.9rem, 2vw, 1.1rem);
-                            line-height: 1.5;
-                            font-weight: 500;
-                            max-width: 80%;
-                            text-align: center;
-                            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-                            z-index: 1000;
-                            pointer-events: none;
-                            user-select: none;
-                            transform: translate(-50%, -50%);
-                            transition: left 0.1s ease-out, top 0.1s ease-out, background-color 0.3s ease;
-                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
-                            backdrop-filter: blur(4px);
-                            overflow-wrap: break-word;
-                            word-wrap: break-word;
-                            hyphens: auto;
-                            padding: 10px 16px;
-                            letter-spacing: 0.01em;
-                            -webkit-font-smoothing: antialiased;
-                            -moz-osx-font-smoothing: grayscale;
-                            min-width: 250px;
-                        }
-                        
-                        .number-display {
-                            position: absolute;
-                            font-family: var(--font-primary);
-                            transform: translate(-50%, -50%);
-                            text-align: center;
-                            color: var(--color-text);
-                            font-variant-numeric: tabular-nums;
-                            white-space: nowrap;
-                            will-change: transform;
-                            mix-blend-mode: difference;
-                            z-index: 90;
-                            pointer-events: none;
-                            font-size: 0.75rem;
-                            text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
-                            letter-spacing: 0.05em;
-                            -webkit-font-smoothing: antialiased;
-                            -moz-osx-font-smoothing: grayscale;
-                            opacity: 0.85;
-                        }
-                        
-                        .trail {
-                            opacity: 0;
-                            animation: fadeTrail 0.8s forwards;
-                        }
-                        
-                        .fade-out {
-                            animation: fadeOut 0.8s forwards;
-                        }
-                        
-                        @keyframes fadeTrail {
-                            0% {
-                                opacity: 0.8;
-                                transform: scale(1) translate(-50%, -50%);
-                            }
-                            100% {
-                                opacity: 0;
-                                transform: scale(0.5) translate(-100%, -100%);
-                            }
-                        }
-                        
-                        @keyframes fadeOut {
-                            0% { 
-                                opacity: 1;
-                                transform: translate(-50%, -50%) scale(1);
-                            }
-                            100% { 
-                                opacity: 0;
-                                transform: translate(-50%, -50%) scale(0.8);
-                                background-color: rgba(0, 0, 0, 0);
-                            }
-                        }
-                        
-                        /* Styling for instant mode */
-                        .instant-mode .poem-line {
-                            transition: none !important;
-                        }
-                        
-                        .progress-tracker {
-                            margin-top: 2rem;
-                            background: rgba(0, 0, 0, 0.2);
-                            padding: var(--spacing-unit);
-                            border-radius: 8px;
-                            border: 1px solid rgba(255, 255, 255, 0.1);
-                        }
-                        
-                        .progress-tracker h3 {
-                            margin-top: 0;
-                            font-size: 1.1rem;
-                            margin-bottom: 1rem;
-                            text-align: center;
-                        }
-                        
-                        .tracker-container {
-                            max-height: 200px;
-                            overflow-y: auto;
-                            padding-right: 10px;
-                            scrollbar-width: thin;
-                            scrollbar-color: rgba(255, 255, 255, 0.3) rgba(0, 0, 0, 0.2);
-                        }
-                        
-                        .tracker-container::-webkit-scrollbar {
-                            width: 6px;
-                        }
-                        
-                        .tracker-container::-webkit-scrollbar-track {
-                            background: rgba(0, 0, 0, 0.2);
-                        }
-                        
-                        .tracker-container::-webkit-scrollbar-thumb {
-                            background-color: rgba(255, 255, 255, 0.3);
-                            border-radius: 6px;
-                        }
-                        
-                        .tracker-entry {
-                            padding: 0.5rem;
-                            margin-bottom: 0.5rem;
-                            background: rgba(0, 0, 0, 0.2);
-                            border-radius: 6px;
-                            padding-left: 1rem;
-                            transition: background-color 0.2s ease;
-                        }
-                        
-                        .tracker-entry:hover {
-                            background: rgba(0, 0, 0, 0.3);
-                        }
-                        
-                        .tracker-position {
-                            font-size: 0.75rem;
-                            opacity: 0.7;
-                            margin-bottom: 0.25rem;
-                            display: flex;
-                            justify-content: space-between;
-                            letter-spacing: 0.02em;
-                            -webkit-font-smoothing: antialiased;
-                            -moz-osx-font-smoothing: grayscale;
-                        }
-                        
-                        .tracker-fragment {
-                            font-style: italic;
-                            margin-top: 0.25rem;
-                            font-size: 0.85rem;
-                            line-height: 1.5;
-                            letter-spacing: 0.01em;
-                            -webkit-font-smoothing: antialiased;
-                            -moz-osx-font-smoothing: grayscale;
-                        }
-                        
-                        /* For mobile screens */
-                        @media (max-width: 768px) {
-                            .mood-ring-layout {
-                                grid-template-columns: 1fr;
-                                gap: 1.5rem;
-                            }
-                            
-                            .settings {
-                                width: 100%;
-                                height: auto;
-                                max-width: 100%;
-                                align-items: flex-start;
-                                padding: 1.5rem;
-                            }
-                            
-                            .settings h3 {
-                                align-self: center;
-                            }
-                            
-                            .settings label {
-                                margin-bottom: 0.7rem;
-                                width: 100%;
-                            }
-                            
-                            .interaction-area {
-                                height: 200px;
-                            }
-                            
-                            .introduction {
-                                width: 100%;
-                                height: auto;
-                                padding: 1.5rem;
-                            }
-                            
-                            .poem-line {
-                                font-size: 0.85rem;
-                                max-width: 90%;
-                                min-width: 200px;
-                                padding: 8px 14px;
-                            }
-                            
-                            .tracker-container {
-                                max-height: 180px;
-                            }
-                        }
-                    `;
-                    document.head.appendChild(style);
+                    // Interaction-area + layout styles now live in the page <style> below.
                 
                     // Make sure the trail container has fixed positioning
                     const trailContainer = document.getElementById('trailContainer');
