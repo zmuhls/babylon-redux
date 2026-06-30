@@ -1,18 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cipher Text</title>
+  <title>Cipher Text | Babylon Redux</title>
+  <meta name="description" content="Encrypts passages from Borges' Library of Babel with classical ciphers, shown as interactive blocks containing a coded message from the future.">
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* Base Reset & Body Styling */
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-    body, h1, h2, h3, p, ul, li, figure, figcaption, blockquote {
-      margin: 0;
-      padding: 0;
-    }
+    /* Body styling (global reset/box-sizing comes from styles.css) */
     body {
       font-family: var(--font-primary, Arial, sans-serif);
       line-height: 1.6;
@@ -58,83 +53,8 @@
       margin-top: 0.5rem;
       min-height: 1.5rem;
     }
-    .text-center {
-      text-align: center;
-    }
 
-    /* Header & Navigation */
-    .header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      background: var(--color-background, #0a0a0a);
-      padding: 1rem;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-      border-bottom: 1px solid var(--color-accent, #4a90e2);
-      z-index: 1000;
-    }
-    .nav {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .dropdown-toggle {
-      background: transparent;
-      border: none;
-      font-size: 1rem;
-      cursor: pointer;
-      color: var(--color-text, #e0e0e0);
-      display: none;
-    }
-    .nav-links {
-      list-style: none;
-      display: flex;
-      gap: 1rem;
-    }
-    .nav-link {
-      text-decoration: none;
-      color: var(--color-text, #e0e0e0);
-    }
-    .nav-link:hover {
-      text-decoration: underline;
-      color: var(--color-secondary, #f0e6d2);
-    }
-    
-    @media (max-width: 768px) {
-      .dropdown-toggle {
-        display: block;
-      }
-      .nav-links {
-        position: absolute;
-        top: var(--header-height, 5rem);
-        left: 0;
-        width: 80%;
-        max-width: 300px;
-        background: rgba(0, 0, 0, 0.95);
-        flex-direction: column;
-        padding: 1rem 0;
-        gap: 0.5rem;
-        opacity: 0;
-        visibility: hidden;
-        transform: translateX(-100%);
-        transition: all 0.3s ease;
-        border-right: 1px solid rgba(255, 255, 255, 0.1);
-        z-index: 1000;
-      }
-      .nav-links.active {
-        opacity: 1;
-        visibility: visible;
-        transform: translateX(0);
-      }
-      .nav-link {
-        padding: 0.5rem 1.5rem;
-        display: block;
-      }
-      .nav {
-        justify-content: flex-start;
-      }
-    }
+    /* Header/navigation styling comes from the shared styles.css + nav.js */
 
     /* Main Content */
     main {
