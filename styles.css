@@ -63,7 +63,7 @@ body {
         var(--color-surface) 50%, 
         var(--color-background) 95%); /* Gradient background */
     min-height: 100vh; /* Ensure body takes at least full viewport height */
-    height: 125vh;
+    height: auto; /* Grow with content instead of forcing a fixed over-tall body */
     padding-top: calc(var(--header-height) + 5px); /* Add extra padding to avoid content being hidden behind fixed header */
     background-color: var(--color-background-extended); /* Extended background color */
 }
