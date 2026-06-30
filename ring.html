@@ -6,25 +6,11 @@
     <title>Mood Ring | Babylon Redux</title>
     <meta name="description" content="Mood ring that selects and restyles lines of verse based on cursor position, looping over random nonlinear versions of a decade-old personal poem.">
     <link rel="stylesheet" href="styles.css">
+    <script src="nav.js" defer></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem" aria-current="page">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
 
     <main id="main-content" class="container">
         <section class="hero">
@@ -99,12 +85,7 @@
 
             // ===== UI Module =====
             MoodRing.UI = (function() {
-                // Private variables
-                const dropdownToggle = document.querySelector('.dropdown-toggle');
-                const navLinks = document.querySelector('.nav-links');
-                let isDropdownOpen = false;
-                
-                // Dynamic text animation
+                // Dynamic text animation (navigation chrome lives in nav.js)
                 const texts = [
                     "Mapping coordinates...",
                     "Selecting fragments...",
@@ -116,21 +97,6 @@
                 let isDeleting = false;
                 const dynamicText = document.getElementById('dynamicText');
 
-                // Private methods
-                function closeDropdown() {
-                    navLinks.classList.remove('active');
-                    dropdownToggle.classList.remove('active');
-                    dropdownToggle.setAttribute('aria-expanded', 'false');
-                    isDropdownOpen = false;
-                }
-
-                function openDropdown() {
-                    navLinks.classList.add('active');
-                    dropdownToggle.classList.add('active');
-                    dropdownToggle.setAttribute('aria-expanded', 'true');
-                    isDropdownOpen = true;
-                }
-                
                 function typeText() {
                     const currentText = texts[textIndex];
 
@@ -161,58 +127,6 @@
 
                 // Initialize UI components
                 function init() {
-                    // Toggle dropdown on button click
-                    dropdownToggle.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        isDropdownOpen ? closeDropdown() : openDropdown();
-                    });
-
-                    // Close dropdown when clicking outside
-                    document.addEventListener('click', (e) => {
-                        if (isDropdownOpen && !e.target.closest('.nav')) {
-                            closeDropdown();
-                        }
-                    });
-
-                    // Close dropdown when pressing Escape key
-                    document.addEventListener('keydown', (e) => {
-                        if (e.key === 'Escape' && isDropdownOpen) {
-                            closeDropdown();
-                        }
-                    });
-
-                    // Handle window resize
-                    window.addEventListener('resize', () => {
-                        if (window.innerWidth > 768 && isDropdownOpen) {
-                            closeDropdown();
-                        }
-                    });
-
-                    // Add keyboard navigation within dropdown
-                    navLinks.addEventListener('keydown', (e) => {
-                        const items = [...navLinks.querySelectorAll('.nav-link')];
-                        const currentIndex = items.indexOf(document.activeElement);
-
-                        switch (e.key) {
-                            case 'ArrowDown':
-                                e.preventDefault();
-                                items[(currentIndex + 1) % items.length].focus();
-                                break;
-                            case 'ArrowUp':
-                                e.preventDefault();
-                                items[currentIndex > 0 ? currentIndex - 1 : items.length - 1].focus();
-                                break;
-                            case 'Home':
-                                e.preventDefault();
-                                items[0].focus();
-                                break;
-                            case 'End':
-                                e.preventDefault();
-                                items[items.length - 1].focus();
-                                break;
-                        }
-                    });
-                    
                     // Start typing animation
                     typeText();
                 }

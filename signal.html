@@ -173,25 +173,11 @@
             }
         }
     </style>
+    <script src="nav.js" defer></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem" aria-current="page">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
     <main id="main-content" class="container">
         <section class="hero">
             <h1 class="title">Star Signal</h1>
@@ -432,53 +418,6 @@ function generateFibonacciSpiral(numPoints, scale) {
 // Initialize with expanded scale for a wider spiral pattern reaching toward edges
 const starPositions = generateFibonacciSpiral(23, 6.0);
 createMorseStars(starPositions, messages);
-
-// Mobile menu toggle functionality
-const dropdownToggle = document.querySelector('.dropdown-toggle');
-const navLinks = document.querySelector('.nav-links');
-let isDropdownOpen = false;
-
-// Morse reference displayed inline with the content
-
-// Function to close dropdown
-function closeDropdown() {
-    navLinks.classList.remove('active');
-    dropdownToggle.classList.remove('active');
-    dropdownToggle.setAttribute('aria-expanded', 'false');
-    isDropdownOpen = false;
-}
-
-// Function to open dropdown
-function openDropdown() {
-    navLinks.classList.add('active');
-    dropdownToggle.classList.add('active');
-    dropdownToggle.setAttribute('aria-expanded', 'true');
-    isDropdownOpen = true;
-}
-
-// Toggle dropdown on button click
-dropdownToggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isDropdownOpen) {
-        closeDropdown();
-    } else {
-        openDropdown();
-    }
-});
-
-// Close dropdown when clicking outside
-document.addEventListener('click', (e) => {
-    if (isDropdownOpen && !e.target.closest('.nav')) {
-        closeDropdown();
-    }
-});
-
-// Close dropdown when pressing Escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isDropdownOpen) {
-        closeDropdown();
-    }
-});
     </script>
 </body>
 </html>

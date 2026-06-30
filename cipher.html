@@ -404,26 +404,12 @@
       }
     }
   </style>
+  <script src="nav.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <!-- Header with Navigation -->
-  <header class="header">
-    <nav class="nav" aria-label="Main navigation">
-      <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-        Menu
-      </button>
-      <ul class="nav-links" role="menu" id="navMenu">
-        <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-        <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-        <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-        <li role="none"><a href="signal.html" class="nav-link" role="menuitem">Star Signal</a></li>
-        <li role="none"><a href="loop.html" class="nav-link" role="menuitem">Index Loop</a></li>
-        <li role="none"><a href="cipher.html" class="nav-link" role="menuitem" aria-current="page">Cipher Text</a></li>
-        <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-      </ul>
-    </nav>
-  </header>
+  <!-- Header with Navigation (injected by nav.js) -->
+  <header class="header" data-nav></header>
 
   <!-- Main Content -->
   <main id="main-content">
@@ -672,45 +658,7 @@
     }
 
     window.addEventListener('load', init);
-
-    // Navigation Menu Toggle
-    const toggleButton = document.querySelector('.dropdown-toggle');
-    const navMenu = document.querySelector('.nav-links');
-
-    // Toggle menu on button click
-    toggleButton.addEventListener('click', () => {
-      const isExpanded = toggleButton.getAttribute('aria-expanded') === 'true';
-      toggleButton.setAttribute('aria-expanded', !isExpanded);
-      navMenu.classList.toggle('active');
-      toggleButton.classList.toggle('active');
-    });
-
-    // Close menu when clicking outside
-    document.addEventListener('click', (e) => {
-      if (!toggleButton.contains(e.target) && !navMenu.contains(e.target)) {
-        toggleButton.setAttribute('aria-expanded', 'false');
-        navMenu.classList.remove('active');
-        toggleButton.classList.remove('active');
-      }
-    });
-
-    // Close menu when pressing Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        toggleButton.setAttribute('aria-expanded', 'false');
-        navMenu.classList.remove('active');
-        toggleButton.classList.remove('active');
-      }
-    });
-
-    // Handle window resize
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 768) {
-        toggleButton.setAttribute('aria-expanded', 'false');
-        navMenu.classList.remove('active');
-        toggleButton.classList.remove('active');
-      }
-    });
+    // Navigation chrome lives in the shared nav.js.
   </script>
 </body>
 </html>

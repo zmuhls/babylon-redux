@@ -889,8 +889,7 @@ button:disabled {
         z-index: 1500;
     }
     
-    /* Standardize mobile navigation class */
-    .nav-links.show,
+    /* Standardize mobile navigation class (nav.js toggles .active) */
     .nav-links.active {
         opacity: 1;
         visibility: visible;

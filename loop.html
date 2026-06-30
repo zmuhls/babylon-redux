@@ -6,25 +6,11 @@
     <title>Index Loop | Babylon Redux</title>
     <meta name="description" content="A 26-word dictionary of Borgesian terms and AI-generated neologisms that shifts alphabetically with the rhythm of a beating human heart.">
     <link rel="stylesheet" href="styles.css">
+    <script src="nav.js" defer></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem" aria-current="page">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
     <main id="main-content" class="container">
         <section class="hero">
             <h1 class="title">Index Loop</h1>
@@ -800,73 +786,8 @@
         `;
         document.head.appendChild(style);
 
-        // Navigation module for menu functionality
-        const NavigationModule = (function() {
-            const toggleButton = document.querySelector('.dropdown-toggle');
-            const navMenu = document.querySelector('.nav-links');
-            
-            // Toggle navigation menu
-            function toggleMenu() {
-                const isExpanded = toggleButton.getAttribute('aria-expanded') === 'true';
-                toggleButton.setAttribute('aria-expanded', !isExpanded);
-                navMenu.classList.toggle('show');
-            }
-            
-            // Close navigation menu
-            function closeMenu() {
-                toggleButton.setAttribute('aria-expanded', 'false');
-                navMenu.classList.remove('show');
-            }
-            
-            // Initialize navigation
-            function init() {
-                // Toggle menu on button click
-                toggleButton.addEventListener('click', toggleMenu);
-                
-                // Close menu when clicking outside
-                document.addEventListener('click', (event) => {
-                    if (!toggleButton.contains(event.target) && !navMenu.contains(event.target)) {
-                        closeMenu();
-                    }
-                });
-                
-                // Keyboard navigation within menu
-                navMenu.addEventListener('keydown', (event) => {
-                    const links = [...navMenu.querySelectorAll('.nav-link')];
-                    const currentIndex = links.indexOf(document.activeElement);
-                    
-                    switch (event.key) {
-                        case 'ArrowDown':
-                        case 'ArrowRight':
-                            event.preventDefault();
-                            const nextIndex = (currentIndex + 1) % links.length;
-                            links[nextIndex].focus();
-                            break;
-                        case 'ArrowUp':
-                        case 'ArrowLeft':
-                            event.preventDefault();
-                            const prevIndex = currentIndex <= 0 ? links.length - 1 : currentIndex - 1;
-                            links[prevIndex].focus();
-                            break;
-                        case 'Escape':
-                            closeMenu();
-                            toggleButton.focus();
-                            break;
-                    }
-                });
-            }
-            
-            // Public API
-            return {
-                init: init
-            };
-        })();
-        
-        // Initialize modules when DOM is ready
+        // Initialize modules when DOM is ready (navigation chrome lives in nav.js)
         document.addEventListener('DOMContentLoaded', () => {
-            // Initialize navigation
-            NavigationModule.init();
-            
             // Initialize UI
             UIModule.displayEntries();
             
