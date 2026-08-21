@@ -25,12 +25,12 @@
         { file: 'library.html',   label: 'Resources' },
     ];
 
-    // Resolve the current page's filename. A bare directory ("/" or
-    // "/babylon-redux/") is treated as index.html so Home is highlighted.
+    // Resolve the current page's filename. Empty segments and extensionless
+    // directory paths (including "/babylon-redux") represent the home page.
     function currentFile() {
         const path = window.location.pathname;
         const last = path.substring(path.lastIndexOf('/') + 1);
-        return last === '' ? 'index.html' : last;
+        return last === '' || !last.includes('.') ? 'index.html' : last;
     }
 
     function buildHeader(host) {
@@ -81,7 +81,7 @@
 
         // Close when clicking outside the nav.
         document.addEventListener('click', (e) => {
-            if (isDropdownOpen && !e.target.closest('.nav')) {
+            if (isDropdownOpen && !host.contains(e.target)) {
                 closeDropdown();
             }
         });

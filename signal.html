@@ -259,7 +259,7 @@ const MORSE_CODE = {
     'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
     'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
     'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
-    'Y': '-.--', 'Z': '--..', ' ': ' ', '0': '-----', '1': '.----', '2': '..---',
+    'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---',
     '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...', '8': '---..',
     '9': '----.'
 };
@@ -291,9 +291,9 @@ const messages = [
 ];
 
 function textToMorse(text) {
-    return text.toUpperCase().split('').map(char =>
-        MORSE_CODE[char] || char
-    ).join(' ');
+    return text.trim().toUpperCase().split(/\s+/).map(word =>
+        [...word].map(char => MORSE_CODE[char] || char).join(' ')
+    ).join(' / ');
 }
 
 function createMorseStars(starPositions, messages) {
@@ -349,28 +349,44 @@ async function startMorseAnimation(star, morseCode) {
     document.getElementById('current-morse').innerHTML = `<strong>Text:</strong> ${message}<br><strong>Signal:</strong> ${morseCode}`;
 
     while (star.morseInterval) {
-        for (const symbol of morseCode) {
-            if (!star.morseInterval) break;
+        await playMorseOnce(star, morseCode, sleep);
+        if (!star.morseInterval) break;
+        await sleep(MORSE_TIMING.WORD_GAP);
+    }
+}
 
-            switch (symbol) {
-                case '.':
-                    star.style.opacity = '1';
-                    await sleep(MORSE_TIMING.DOT);
-                    star.style.opacity = '0.25';
-                    await sleep(MORSE_TIMING.GAP);
-                    break;
-                case '-':
-                    star.style.opacity = '1';
-                    await sleep(MORSE_TIMING.DASH);
-                    star.style.opacity = '0.25';
-                    await sleep(MORSE_TIMING.GAP);
-                    break;
-                case ' ':
-                    await sleep(MORSE_TIMING.WORD_GAP);
-                    break;
+async function playMorseOnce(star, morseCode, pause) {
+    const words = morseCode.split(' / ');
+
+    for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
+        const letters = words[wordIndex].split(' ');
+
+        for (let letterIndex = 0; letterIndex < letters.length; letterIndex++) {
+            const symbols = [...letters[letterIndex]];
+
+            for (let symbolIndex = 0; symbolIndex < symbols.length; symbolIndex++) {
+                if (!star.morseInterval) return;
+                const symbol = symbols[symbolIndex];
+                star.style.opacity = '1';
+                await pause(symbol === '.' ? MORSE_TIMING.DOT : MORSE_TIMING.DASH);
+                star.style.opacity = '0.25';
+                if (!star.morseInterval) return;
+
+                if (symbolIndex < symbols.length - 1) {
+                    await pause(MORSE_TIMING.GAP);
+                }
+            }
+
+            if (!star.morseInterval) return;
+            if (letterIndex < letters.length - 1) {
+                await pause(MORSE_TIMING.LETTER_GAP);
             }
         }
-        await sleep(MORSE_TIMING.WORD_GAP);
+
+        if (!star.morseInterval) return;
+        if (wordIndex < words.length - 1) {
+            await pause(MORSE_TIMING.WORD_GAP);
+        }
     }
 }
 

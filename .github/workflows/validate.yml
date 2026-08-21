@@ -1,0 +1,21 @@
+name: Validate static site
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check shared navigation syntax
+        run: node --check nav.js
+      - name: Validate static pages
+        run: python scripts/validate_static.py
+      - name: Test interaction behavior
+        run: node scripts/test_interactions.js
