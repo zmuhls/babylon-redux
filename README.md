@@ -25,6 +25,12 @@ Bridging creative writing with forms of algorithmic play, **Babylon Redux** draw
 2. Navigate between experiments via the floating menu
 3. Pure HTML/CSS/JS – no build process or dependencies required
 
+## Project Structure
+- **`styles.css`** – the shared design system (color/typography/spacing/radius/shadow tokens in `:root`, plus components and per-webtext sections).
+- **`nav.js`** – single source of truth for the site header. Each page includes an empty `<header class="header" data-nav></header>` placeholder and `<script src="nav.js" defer></script>`; the script renders the nav, marks the current page, and wires the dropdown/keyboard menu. Edit navigation in one place here rather than per page.
+- **`*.html`** – one webtext per page. Page-specific styles live in a `<style>` block in that page's `<head>`; page-specific behavior in a `<script>` at the end of the body.
+- No build step is required to develop or deploy. Optional, contributor-only formatting/linting can be run on demand (e.g. `npx prettier --write .`, `npx stylelint "**/*.css"`); these are never part of the GitHub Pages deploy.
+
 ## Sources & Inspiration
 - The Library of Babel: [Jonathan Basile's digital adaptation](https://libraryofbabel.info)
 - Full Text of Borges' The Library of Babel

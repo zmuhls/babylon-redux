@@ -5,26 +5,324 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Index Loop | Babylon Redux</title>
     <meta name="description" content="A 26-word dictionary of Borgesian terms and AI-generated neologisms that shifts alphabetically with the rhythm of a beating human heart.">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta property="og:title" content="Index Loop | Babylon Redux">
+    <meta property="og:description" content="A 26-word dictionary of Borgesian terms and AI-generated neologisms that shifts alphabetically with the rhythm of a beating human heart.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zmuhls.github.io/babylon-redux/loop.html">
+    <meta property="og:image" content="https://zmuhls.github.io/babylon-redux/babel.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
+    <script src="nav.js" defer></script>
+    <style>
+        /* Index Loop — enhanced layout + visualization styles (was injected at runtime) */
+        /* 2-column layout */
+        .index-loop-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-unit);
+            margin-bottom: var(--spacing-unit);
+            align-items: stretch;
+        }
+
+        .introduction {
+            height: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .introduction h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .introduction p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .controls {
+            height: 100%;
+        }
+
+        .settings {
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            text-align: center;
+            color: var(--color-primary);
+        }
+
+        .settings h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-accent);
+            text-align: center;
+            border-left: none;
+            padding-left: 0;
+        }
+
+        /* Heartbeat controls styling */
+        .heartbeat-controls {
+            margin: 0.5rem 0 1rem;
+            padding: 0.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .heartbeat-status-container {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .heartbeat-display {
+            margin-top: 0.5rem;
+            width: 90%;
+            max-width: 150px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .heartbeat-display.paused .heartbeat-line {
+            animation-play-state: paused;
+            opacity: 0.3;
+        }
+
+        .control-grid #debug-info {
+            margin: 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        .heartbeat-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--color-text);
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .heartbeat-button:hover {
+            background: rgba(74, 144, 226, 0.2);
+            border-color: var(--color-accent);
+        }
+
+        .heartbeat-button.active {
+            background: rgba(74, 144, 226, 0.3);
+            border-color: var(--color-accent);
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
+        }
+
+        .heartbeat-icon {
+            color: #ff5555;
+            font-size: 1.2rem;
+            animation: pulse 1s infinite;
+        }
+
+        .speed-button {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--color-text);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .speed-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* Removed cardiograph styles */
+
+        /* Heartbeat graphic styles */
+        .heartbeat-graphic {
+            width: 100%;
+            max-width: 150px;
+            transition: opacity 0.3s ease;
+        }
+
+        .heartbeat-line {
+            fill: none;
+            stroke: #ff5555;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 0;
+            animation: heartbeat-pulse 1s ease-in-out infinite;
+        }
+
+        .subtle-prompt {
+            font-style: italic;
+            opacity: 0.8;
+            margin-top: auto;
+        }
+
+        .user-tip {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .user-tip p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin: 0.5rem 0 1rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            align-self: center;
+        }
+
+        .heartbeat-status {
+            font-size: 0.9rem;
+            color: var(--color-muted);
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            color: var(--color-muted);
+        }
+
+        .dictionary-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .dictionary-entry {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .dictionary-entry:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            background-color: rgba(0, 0, 0, 0.4);
+            border-color: var(--color-accent);
+        }
+
+        .dictionary-entry.active {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 12px rgba(74, 144, 226, 0.4);
+        }
+
+        .word {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--color-secondary);
+            font-size: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .definition {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* For mobile screens */
+        @media (max-width: 1200px) {
+            .dictionary-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .dictionary-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .index-loop-layout {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .dictionary-container {
+                grid-template-columns: 1fr;
+            }
+
+            .heartbeat-button, .speed-controls {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem" aria-current="page">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
     <main id="main-content" class="container">
         <section class="hero">
             <h1 class="title">Index Loop</h1>
@@ -35,7 +333,7 @@
         <!-- 2-column layout for top section -->
         <div class="index-loop-layout">
             <section class="introduction">
-                <h2 class="text-center" style="color: var(--color-primary);">About This Dictionary</h2>
+                <h2 class="text-center text-primary">About This Dictionary</h2>
                 <p>This algorithmic dictionary shifts alphabetically with the rhythm of a beating heart. Each entry represents a term from Borges' lexicon or an AI-generated neologism that extends his conceptual universe.</p>
                 <p>The definitions cycle at the pace of a human heartbeat, with each pulse shifting the alphabetical order.</p>
                 <p class="subtle-prompt">Can you distinguish which terms were created by Borges and which by Claude?</p>
@@ -490,383 +788,10 @@
             // Start heartbeat
             HeartbeatModule.start();
         });
+        // Enhanced layout + visualization styles now live in the page <style> below.
 
-        // Add styles for enhanced layout and visualization
-        const style = document.createElement('style');
-        style.innerHTML = `
-            /* 2-column layout */
-            .index-loop-layout {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: var(--spacing-unit);
-                margin-bottom: var(--spacing-unit);
-                align-items: stretch;
-            }
-            
-            .introduction {
-                height: 100%;
-                padding: 1rem;
-                background: rgba(0, 0, 0, 0.2);
-                border-radius: 8px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                display: flex;
-                flex-direction: column;
-            }
-            
-            .introduction h2 {
-                margin-top: 0;
-                font-size: 1.2rem;
-                margin-bottom: 0.8rem;
-                color: var(--color-accent);
-            }
-            
-            .introduction p {
-                font-size: 0.95rem;
-                line-height: 1.6;
-                margin-bottom: 0.8rem;
-            }
-            
-            .controls {
-                height: 100%;
-            }
-            
-            .settings {
-                padding: 1rem;
-                background: rgba(0, 0, 0, 0.2);
-                border-radius: 8px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                height: 100%;
-                display: flex;
-                flex-direction: column;
-            }
-            
-            .settings h3 {
-                margin-top: 0;
-                margin-bottom: 1rem;
-                font-size: 1.1rem;
-                text-align: center;
-                color: var(--color-primary);
-            }
-            
-            .settings h4 {
-                font-size: 1rem;
-                margin-bottom: 0.5rem;
-                color: var(--color-accent);
-                text-align: center;
-                border-left: none;
-                padding-left: 0;
-            }
-            
-            /* Heartbeat controls styling */
-            .heartbeat-controls {
-                margin: 0.5rem 0 1rem;
-                padding: 0.5rem;
-                background: rgba(0, 0, 0, 0.2);
-                border-radius: 6px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-            }
-            
-            .control-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr 1fr;
-                grid-template-rows: auto auto;
-                gap: 0.5rem;
-                align-items: center;
-            }
-            
-            .heartbeat-status-container {
-                grid-column: 1 / -1;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                margin-bottom: 0.5rem;
-            }
-            
-            .heartbeat-display {
-                margin-top: 0.5rem;
-                width: 90%;
-                max-width: 150px;
-                height: 30px;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            }
-            
-            .heartbeat-display.paused .heartbeat-line {
-                animation-play-state: paused;
-                opacity: 0.3;
-            }
-            
-            .control-grid #debug-info {
-                margin: 0;
-                width: 100%;
-                text-align: center;
-            }
-            
-            .heartbeat-button {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                background: rgba(0, 0, 0, 0.3);
-                border: 1px solid rgba(255, 255, 255, 0.2);
-                color: var(--color-text);
-                padding: 0.5rem 0.75rem;
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s ease;
-                font-size: 0.9rem;
-                width: 100%;
-            }
-            
-            .heartbeat-button:hover {
-                background: rgba(74, 144, 226, 0.2);
-                border-color: var(--color-accent);
-            }
-            
-            .heartbeat-button.active {
-                background: rgba(74, 144, 226, 0.3);
-                border-color: var(--color-accent);
-                box-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
-            }
-            
-            .heartbeat-icon {
-                color: #ff5555;
-                font-size: 1.2rem;
-                animation: pulse 1s infinite;
-            }
-            
-            .speed-button {
-                background: rgba(0, 0, 0, 0.3);
-                border: 1px solid rgba(255, 255, 255, 0.2);
-                color: var(--color-text);
-                padding: 0.4rem 0.8rem;
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s ease;
-                font-size: 0.8rem;
-                display: flex;
-                align-items: center;
-                gap: 0.3rem;
-            }
-            
-            .speed-button:hover {
-                background: rgba(255, 255, 255, 0.1);
-                transform: translateY(-2px);
-            }
-            
-            @keyframes pulse {
-                0% { transform: scale(1); opacity: 0.8; }
-                50% { transform: scale(1.2); opacity: 1; }
-                100% { transform: scale(1); opacity: 0.8; }
-            }
-            
-            /* Removed cardiograph styles */
-            
-            /* Heartbeat graphic styles */
-            .heartbeat-graphic {
-                width: 100%;
-                max-width: 150px;
-                transition: opacity 0.3s ease;
-            }
-            
-            .heartbeat-line {
-                fill: none;
-                stroke: #ff5555;
-                stroke-width: 2;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-                stroke-dasharray: 100;
-                stroke-dashoffset: 0;
-                animation: heartbeat-pulse 1s ease-in-out infinite;
-            }
-            
-            .subtle-prompt {
-                font-style: italic;
-                opacity: 0.8;
-                margin-top: auto;
-            }
-            
-            .user-tip {
-                border-top: 1px solid rgba(255, 255, 255, 0.1);
-                padding-top: 1rem;
-                margin-top: 1rem;
-            }
-            
-            .user-tip p {
-                font-size: 0.9rem;
-                line-height: 1.5;
-            }
-            
-            .status-badge {
-                font-size: 0.9rem;
-                opacity: 0.8;
-                margin: 0.5rem 0 1rem;
-                background-color: rgba(0, 0, 0, 0.3);
-                display: inline-block;
-                padding: 0.5rem 1rem;
-                border-radius: 4px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                align-self: center;
-            }
-            
-            .heartbeat-status {
-                font-size: 0.9rem;
-                color: var(--color-muted);
-                text-align: center;
-                margin-top: 0.5rem;
-            }
-            
-            .subtitle {
-                text-align: center;
-                font-size: 1.1rem;
-                margin-top: 0.5rem;
-                color: var(--color-muted);
-            }
-            
-            .dictionary-container {
-                display: grid;
-                grid-template-columns: repeat(4, 1fr);
-                gap: 1rem;
-                padding: 1rem;
-                background: rgba(0, 0, 0, 0.2);
-                border-radius: 8px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                margin-bottom: 2rem;
-            }
-            
-            .dictionary-entry {
-                background: rgba(0, 0, 0, 0.3);
-                border-radius: 6px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                padding: 1rem;
-                transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-                cursor: pointer;
-            }
-            
-            .dictionary-entry:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-                background-color: rgba(0, 0, 0, 0.4);
-                border-color: var(--color-accent);
-            }
-            
-            .dictionary-entry.active {
-                border-color: var(--color-accent);
-                box-shadow: 0 0 12px rgba(74, 144, 226, 0.4);
-            }
-            
-            .word {
-                font-weight: bold;
-                margin-bottom: 0.5rem;
-                color: var(--color-secondary);
-                font-size: 1rem;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                padding-bottom: 0.5rem;
-            }
-            
-            .definition {
-                font-size: 0.9rem;
-                line-height: 1.5;
-            }
-            
-            /* For mobile screens */
-            @media (max-width: 1200px) {
-                .dictionary-container {
-                    grid-template-columns: repeat(3, 1fr);
-                }
-            }
-            
-            @media (max-width: 992px) {
-                .dictionary-container {
-                    grid-template-columns: repeat(2, 1fr);
-                }
-            }
-            
-            @media (max-width: 768px) {
-                .index-loop-layout {
-                    grid-template-columns: 1fr;
-                    gap: 1rem;
-                }
-                
-                .dictionary-container {
-                    grid-template-columns: 1fr;
-                }
-                
-                .heartbeat-button, .speed-controls {
-                    width: 100%;
-                }
-            }
-        `;
-        document.head.appendChild(style);
-
-        // Navigation module for menu functionality
-        const NavigationModule = (function() {
-            const toggleButton = document.querySelector('.dropdown-toggle');
-            const navMenu = document.querySelector('.nav-links');
-            
-            // Toggle navigation menu
-            function toggleMenu() {
-                const isExpanded = toggleButton.getAttribute('aria-expanded') === 'true';
-                toggleButton.setAttribute('aria-expanded', !isExpanded);
-                navMenu.classList.toggle('show');
-            }
-            
-            // Close navigation menu
-            function closeMenu() {
-                toggleButton.setAttribute('aria-expanded', 'false');
-                navMenu.classList.remove('show');
-            }
-            
-            // Initialize navigation
-            function init() {
-                // Toggle menu on button click
-                toggleButton.addEventListener('click', toggleMenu);
-                
-                // Close menu when clicking outside
-                document.addEventListener('click', (event) => {
-                    if (!toggleButton.contains(event.target) && !navMenu.contains(event.target)) {
-                        closeMenu();
-                    }
-                });
-                
-                // Keyboard navigation within menu
-                navMenu.addEventListener('keydown', (event) => {
-                    const links = [...navMenu.querySelectorAll('.nav-link')];
-                    const currentIndex = links.indexOf(document.activeElement);
-                    
-                    switch (event.key) {
-                        case 'ArrowDown':
-                        case 'ArrowRight':
-                            event.preventDefault();
-                            const nextIndex = (currentIndex + 1) % links.length;
-                            links[nextIndex].focus();
-                            break;
-                        case 'ArrowUp':
-                        case 'ArrowLeft':
-                            event.preventDefault();
-                            const prevIndex = currentIndex <= 0 ? links.length - 1 : currentIndex - 1;
-                            links[prevIndex].focus();
-                            break;
-                        case 'Escape':
-                            closeMenu();
-                            toggleButton.focus();
-                            break;
-                    }
-                });
-            }
-            
-            // Public API
-            return {
-                init: init
-            };
-        })();
-        
-        // Initialize modules when DOM is ready
+        // Initialize modules when DOM is ready (navigation chrome lives in nav.js)
         document.addEventListener('DOMContentLoaded', () => {
-            // Initialize navigation
-            NavigationModule.init();
-            
             // Initialize UI
             UIModule.displayEntries();
             

@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Star Signal | Babylon Redux</title>
     <meta name="description" content="Blinking Morse code signals that encode and decode messages from The Library of Babel arranged in a recursive Fibonacci spiral.">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta property="og:title" content="Star Signal | Babylon Redux">
+    <meta property="og:description" content="Blinking Morse code signals that encode and decode messages from The Library of Babel arranged in a recursive Fibonacci spiral.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zmuhls.github.io/babylon-redux/signal.html">
+    <meta property="og:image" content="https://zmuhls.github.io/babylon-redux/babel.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
     <style>
         /* Main layout containers */
@@ -44,7 +51,6 @@
 
         .introduction h2 {
             margin-bottom: 0.5rem;
-            color: var(--color-secondary);
         }
 
         .introduction p {
@@ -173,25 +179,11 @@
             }
         }
     </style>
+    <script src="nav.js" defer></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem" aria-current="page">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
     <main id="main-content" class="container">
         <section class="hero">
             <h1 class="title">Star Signal</h1>
@@ -200,7 +192,7 @@
         </section>
         <div class="signal-layout">
             <section class="introduction">
-                <h2 class="text-center" style="color: var(--color-primary);">About these Messages</h2>
+                <h2 class="text-center text-primary">About these Messages</h2>
                 <p>The stars below encode messages from Jorge Luis Borges' "The Library of Babel" in Morse code. Each star blinks a different message, creating a celestial communication system that reflects the universe's cryptic nature. Click on any star to activate its signal.</p>
             </section>
             
@@ -267,7 +259,7 @@ const MORSE_CODE = {
     'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
     'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
     'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
-    'Y': '-.--', 'Z': '--..', ' ': ' ', '0': '-----', '1': '.----', '2': '..---',
+    'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---',
     '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...', '8': '---..',
     '9': '----.'
 };
@@ -299,9 +291,9 @@ const messages = [
 ];
 
 function textToMorse(text) {
-    return text.toUpperCase().split('').map(char =>
-        MORSE_CODE[char] || char
-    ).join(' ');
+    return text.trim().toUpperCase().split(/\s+/).map(word =>
+        [...word].map(char => MORSE_CODE[char] || char).join(' ')
+    ).join(' / ');
 }
 
 function createMorseStars(starPositions, messages) {
@@ -357,28 +349,44 @@ async function startMorseAnimation(star, morseCode) {
     document.getElementById('current-morse').innerHTML = `<strong>Text:</strong> ${message}<br><strong>Signal:</strong> ${morseCode}`;
 
     while (star.morseInterval) {
-        for (const symbol of morseCode) {
-            if (!star.morseInterval) break;
+        await playMorseOnce(star, morseCode, sleep);
+        if (!star.morseInterval) break;
+        await sleep(MORSE_TIMING.WORD_GAP);
+    }
+}
 
-            switch (symbol) {
-                case '.':
-                    star.style.opacity = '1';
-                    await sleep(MORSE_TIMING.DOT);
-                    star.style.opacity = '0.25';
-                    await sleep(MORSE_TIMING.GAP);
-                    break;
-                case '-':
-                    star.style.opacity = '1';
-                    await sleep(MORSE_TIMING.DASH);
-                    star.style.opacity = '0.25';
-                    await sleep(MORSE_TIMING.GAP);
-                    break;
-                case ' ':
-                    await sleep(MORSE_TIMING.WORD_GAP);
-                    break;
+async function playMorseOnce(star, morseCode, pause) {
+    const words = morseCode.split(' / ');
+
+    for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
+        const letters = words[wordIndex].split(' ');
+
+        for (let letterIndex = 0; letterIndex < letters.length; letterIndex++) {
+            const symbols = [...letters[letterIndex]];
+
+            for (let symbolIndex = 0; symbolIndex < symbols.length; symbolIndex++) {
+                if (!star.morseInterval) return;
+                const symbol = symbols[symbolIndex];
+                star.style.opacity = '1';
+                await pause(symbol === '.' ? MORSE_TIMING.DOT : MORSE_TIMING.DASH);
+                star.style.opacity = '0.25';
+                if (!star.morseInterval) return;
+
+                if (symbolIndex < symbols.length - 1) {
+                    await pause(MORSE_TIMING.GAP);
+                }
+            }
+
+            if (!star.morseInterval) return;
+            if (letterIndex < letters.length - 1) {
+                await pause(MORSE_TIMING.LETTER_GAP);
             }
         }
-        await sleep(MORSE_TIMING.WORD_GAP);
+
+        if (!star.morseInterval) return;
+        if (wordIndex < words.length - 1) {
+            await pause(MORSE_TIMING.WORD_GAP);
+        }
     }
 }
 
@@ -432,53 +440,6 @@ function generateFibonacciSpiral(numPoints, scale) {
 // Initialize with expanded scale for a wider spiral pattern reaching toward edges
 const starPositions = generateFibonacciSpiral(23, 6.0);
 createMorseStars(starPositions, messages);
-
-// Mobile menu toggle functionality
-const dropdownToggle = document.querySelector('.dropdown-toggle');
-const navLinks = document.querySelector('.nav-links');
-let isDropdownOpen = false;
-
-// Morse reference displayed inline with the content
-
-// Function to close dropdown
-function closeDropdown() {
-    navLinks.classList.remove('active');
-    dropdownToggle.classList.remove('active');
-    dropdownToggle.setAttribute('aria-expanded', 'false');
-    isDropdownOpen = false;
-}
-
-// Function to open dropdown
-function openDropdown() {
-    navLinks.classList.add('active');
-    dropdownToggle.classList.add('active');
-    dropdownToggle.setAttribute('aria-expanded', 'true');
-    isDropdownOpen = true;
-}
-
-// Toggle dropdown on button click
-dropdownToggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isDropdownOpen) {
-        closeDropdown();
-    } else {
-        openDropdown();
-    }
-});
-
-// Close dropdown when clicking outside
-document.addEventListener('click', (e) => {
-    if (isDropdownOpen && !e.target.closest('.nav')) {
-        closeDropdown();
-    }
-});
-
-// Close dropdown when pressing Escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isDropdownOpen) {
-        closeDropdown();
-    }
-});
     </script>
 </body>
 </html>

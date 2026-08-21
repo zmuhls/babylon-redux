@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oulipo Timeline | Babylon Redux</title>
     <meta name="description" content="Historical timeline of the Oulipo literary movement, its members, and their constrained writing techniques.">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta property="og:title" content="Oulipo Timeline | Babylon Redux">
+    <meta property="og:description" content="Historical timeline of the Oulipo literary movement, its members, and their constrained writing techniques.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zmuhls.github.io/babylon-redux/timeline.html">
+    <meta property="og:image" content="https://zmuhls.github.io/babylon-redux/babel.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
+    <script src="nav.js" defer></script>
     <style>
         .event-header h3 {
             font-size: 1.5rem;
@@ -23,22 +31,7 @@
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
     
     <main id="main-content" class="container">
         <section class="hero">
@@ -208,84 +201,8 @@
     </main>
 
     <script>
-        // Dropdown menu functionality
+        // Page behavior (navigation chrome lives in nav.js)
         document.addEventListener('DOMContentLoaded', () => {
-            const dropdownToggle = document.querySelector('.dropdown-toggle');
-            const navLinks = document.querySelector('.nav-links');
-            let isDropdownOpen = false;
-
-            // Function to close dropdown
-            function closeDropdown() {
-                navLinks.classList.remove('active');
-                dropdownToggle.classList.remove('active');
-                dropdownToggle.setAttribute('aria-expanded', 'false');
-                isDropdownOpen = false;
-            }
-
-            // Function to open dropdown
-            function openDropdown() {
-                navLinks.classList.add('active');
-                dropdownToggle.classList.add('active');
-                dropdownToggle.setAttribute('aria-expanded', 'true');
-                isDropdownOpen = true;
-            }
-
-            // Toggle dropdown on button click
-            dropdownToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (isDropdownOpen) {
-                    closeDropdown();
-                } else {
-                    openDropdown();
-                }
-            });
-
-            // Close dropdown when clicking outside
-            document.addEventListener('click', (e) => {
-                if (isDropdownOpen && !e.target.closest('.nav')) {
-                    closeDropdown();
-                }
-            });
-
-            // Close dropdown when pressing Escape key
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && isDropdownOpen) {
-                    closeDropdown();
-                }
-            });
-
-            // Handle window resize
-            window.addEventListener('resize', () => {
-                if (window.innerWidth > 768 && isDropdownOpen) {
-                    closeDropdown();
-                }
-            });
-
-            // Add keyboard navigation within dropdown
-            navLinks.addEventListener('keydown', (e) => {
-                const items = [...navLinks.querySelectorAll('.nav-link')];
-                const currentIndex = items.indexOf(document.activeElement);
-
-                switch (e.key) {
-                    case 'ArrowDown':
-                        e.preventDefault();
-                        items[(currentIndex + 1) % items.length].focus();
-                        break;
-                    case 'ArrowUp':
-                        e.preventDefault();
-                        items[currentIndex > 0 ? currentIndex - 1 : items.length - 1].focus();
-                        break;
-                    case 'Home':
-                        e.preventDefault();
-                        items[0].focus();
-                        break;
-                    case 'End':
-                        e.preventDefault();
-                        items[items.length - 1].focus();
-                        break;
-                }
-            });
-            
             // Update year
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         });

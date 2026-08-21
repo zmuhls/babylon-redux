@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tower Fragments | Babylon Redux</title>
     <meta name="description" content="Translate and transform passages from Borges' Library of Babel classified as philosophical, descriptive, or narrative.">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta property="og:title" content="Tower Fragments | Babylon Redux">
+    <meta property="og:description" content="Translate and transform passages from Borges' Library of Babel classified as philosophical, descriptive, or narrative.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zmuhls.github.io/babylon-redux/fragments.html">
+    <meta property="og:image" content="https://zmuhls.github.io/babylon-redux/babel.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
+    <script src="nav.js" defer></script>
     <style>
         /* Grid layout for fragments page */
         .fragments-grid {
@@ -125,22 +133,7 @@
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <header class="header">
-        <nav class="nav" aria-label="Main navigation">
-            <button class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Toggle menu">
-                Menu
-            </button>
-            <ul class="nav-links" role="menu" id="navMenu">
-                <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
-                <li role="none"><a href="ring.html" class="nav-link" role="menuitem">Mood Ring</a></li>
-                <li role="none"><a href="fragments.html" class="nav-link" role="menuitem" aria-current="page">Tower Fragments</a></li>
-                <li role="none"><a href="signal.html" class="nav-link" role="menuitem">Star Signal</a></li>
-                <li role="none"><a href="loop.html" class="nav-link" role="menuitem">Index Loop</a></li>
-                <li role="none"><a href="cipher.html" class="nav-link" role="menuitem">Cipher Text</a></li>
-                <li role="none"><a href="library.html" class="nav-link" role="menuitem">Resources</a></li>
-            </ul>
-        </nav>
-    </header>
+    <header class="header" data-nav></header>
     
     <main id="main-content" class="container">
         <section class="hero">
@@ -152,7 +145,7 @@
         <!-- Grid layout for all sections -->
         <div class="fragments-grid">
             <section class="introduction">
-                <h2 style="color: var(--color-primary);">About This Tool</h2>
+                <h2 class="text-primary">About This Tool</h2>
                 <p>The <strong>Tower Fragments</strong> experiment allows you to explore excerpts from Borges' Library of Babel through various textual transformations and translations.</p>
                 <p>You can classify fragments by their textual nature (philosophical, descriptive, or narrative), transform their structures through methods like lipograms and character shifts, and toggle between English and Spanish versions of the text.</p>
             </section>
@@ -324,106 +317,10 @@
             textDisplay.setAttribute('aria-label', `Text restored: ${textDisplay.textContent}`);
         }
 
-        // Dropdown menu functionality
-        document.addEventListener('DOMContentLoaded', () => {
-            const dropdownToggle = document.querySelector('.dropdown-toggle');
-            const navLinks = document.querySelector('.nav-links');
-            let isDropdownOpen = false;
-
-            // Function to close dropdown
-            function closeDropdown() {
-                navLinks.classList.remove('active');
-                dropdownToggle.classList.remove('active');
-                dropdownToggle.setAttribute('aria-expanded', 'false');
-                isDropdownOpen = false;
-            }
-
-            // Function to open dropdown
-            function openDropdown() {
-                navLinks.classList.add('active');
-                dropdownToggle.classList.add('active');
-                dropdownToggle.setAttribute('aria-expanded', 'true');
-                isDropdownOpen = true;
-            }
-
-            // Toggle dropdown on button click
-            dropdownToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (isDropdownOpen) {
-                    closeDropdown();
-                } else {
-                    openDropdown();
-                }
-            });
-
-            // Close dropdown when clicking outside
-            document.addEventListener('click', (e) => {
-                if (isDropdownOpen && !e.target.closest('.nav')) {
-                    closeDropdown();
-                }
-            });
-
-            // Close dropdown when pressing Escape key
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && isDropdownOpen) {
-                    closeDropdown();
-                }
-            });
-
-            // Handle window resize
-            window.addEventListener('resize', () => {
-                if (window.innerWidth > 768 && isDropdownOpen) {
-                    closeDropdown();
-                }
-            });
-
-            // Add keyboard navigation within dropdown
-            navLinks.addEventListener('keydown', (e) => {
-                const items = [...navLinks.querySelectorAll('.nav-link')];
-                const currentIndex = items.indexOf(document.activeElement);
-                
-                switch (e.key) {
-                    case 'ArrowDown':
-                        e.preventDefault();
-                        items[(currentIndex + 1) % items.length].focus();
-                        break;
-                    case 'ArrowUp':
-                        e.preventDefault();
-                        items[currentIndex > 0 ? currentIndex - 1 : items.length - 1].focus();
-                        break;
-                    case 'Home':
-                        e.preventDefault();
-                        items[0].focus();
-                        break;
-                    case 'End':
-                        e.preventDefault();
-                        items[items.length - 1].focus();
-                        break;
-                }
-            });
-        });
-
         // Automatically load a fragment when the page loads
         window.onload = function() {
             generateText();
-            
-            // Add screen reader only style if it doesn't exist
-            if (!document.getElementById('sr-only-style')) {
-                const style = document.createElement('style');
-                style.id = 'sr-only-style';
-                style.textContent = `.sr-only { 
-                    position: absolute; 
-                    width: 1px; 
-                    height: 1px; 
-                    padding: 0; 
-                    margin: -1px; 
-                    overflow: hidden; 
-                    clip: rect(0, 0, 0, 0); 
-                    white-space: nowrap; 
-                    border: 0; 
-                }`;
-                document.head.appendChild(style);
-            }
+            // .sr-only is provided by styles.css
         };
     </script>
 </body>

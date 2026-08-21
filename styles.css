@@ -30,6 +30,19 @@
 
     /* Transitions */
     --transition-base: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    --transition-fast: 0.15s ease;
+    --transition-slow: 0.3s ease;
+
+    /* Border radius scale (matches existing button/entry/card radii) */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+
+    /* Elevation + subtle border (values match the repeated literals they replace) */
+    --border-subtle: 1px solid rgba(255, 255, 255, 0.1);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 6px 12px rgba(0, 0, 0, 0.2);
 
     /* Z-index layers */
     --z-header: 1000;
@@ -63,7 +76,7 @@ body {
         var(--color-surface) 50%, 
         var(--color-background) 95%); /* Gradient background */
     min-height: 100vh; /* Ensure body takes at least full viewport height */
-    height: 125vh;
+    height: auto; /* Grow with content instead of forcing a fixed over-tall body */
     padding-top: calc(var(--header-height) + 5px); /* Add extra padding to avoid content being hidden behind fixed header */
     background-color: var(--color-background-extended); /* Extended background color */
 }
@@ -198,8 +211,8 @@ a {
 .translate-controls {
     background: rgba(255, 255, 255, 0.05);
     padding: var(--spacing-unit);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    border: var(--border-subtle);
 }
 
 /* Button Styles */
@@ -283,7 +296,7 @@ button:disabled {
     margin: 0;
     padding: 0.5rem 0;
     border: 1px solid var(--color-accent);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
 }
 
@@ -303,8 +316,8 @@ button:disabled {
 .dropdown-toggle {
     display: none; /* Hide by default */
     background: rgba(17, 17, 17, 0.9); /* Dark background color */
-    border: 1px solid rgba(255, 255, 255, 0.1); /* Border */
-    border-radius: 4px; /* Rounded corners */
+    border: var(--border-subtle); /* Border */
+    border-radius: var(--radius-sm); /* Rounded corners */
     color: var(--color-text); /* Text color */
     padding: 0.6rem 0.8rem; /* Padding */
     cursor: pointer; /* Pointer cursor */
@@ -352,6 +365,28 @@ button:disabled {
     display: none;
 }
 
+/* Utility classes */
+.text-center {
+    text-align: center;
+}
+
+.text-primary {
+    color: var(--color-primary);
+}
+
+/* Visually hidden but available to screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .hero {
     text-align: center; /* Center align */
     margin-bottom: calc(var(--spacing-unit) * 3); /* Bottom margin */
@@ -389,9 +424,9 @@ button:disabled {
 .manifesto {
     background: rgba(255, 255, 255, 0.05); /* Semi-transparent background */
     padding: calc(var(--spacing-unit) * 2); /* Padding */
-    border-radius: 8px; /* Rounded corners */
+    border-radius: var(--radius-lg); /* Rounded corners */
     margin: calc(var(--spacing-unit) * 2) 0; /* Margin */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Shadow */
+    box-shadow: var(--shadow-md); /* Shadow */
 }
 
 .grid {
@@ -405,7 +440,7 @@ button:disabled {
 .card {
     background: rgba(255, 255, 255, 0.05); /* Semi-transparent background */
     padding: calc(var(--spacing-unit) * 1.5); /* Padding */
-    border-radius: 8px; /* Rounded corners */
+    border-radius: var(--radius-lg); /* Rounded corners */
     transition: var(--transition-base); /* Smooth transition */
     display: flex;
     flex-direction: column;
@@ -414,7 +449,7 @@ button:disabled {
 .card:hover {
     background: rgba(255, 255, 255, 0.1); /* Slightly different background on hover */
     transform: translateY(-4px); /* Move up on hover */
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Shadow on hover */
+    box-shadow: var(--shadow-lg); /* Shadow on hover */
 }
 
 .card-title {
@@ -425,14 +460,14 @@ button:disabled {
 .card-alt {
     background: rgba(255, 255, 255, 0.1); /* Slightly different background */
     transform: translateY(-4px); /* Move up on hover */
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Shadow on hover */
+    box-shadow: var(--shadow-lg); /* Shadow on hover */
     border: 1px dashed var(--color-accent); /* Dashed accent border */
 }
 
 .card-alt:hover {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.2)); /* Gradient background on hover */
     transform: translateY(-4px) rotate(2deg); /* Move up and slightly rotate on hover */
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 255, 255, 0.3); /* Shadow on hover with additional glow */
+    box-shadow: var(--shadow-lg), 0 0 10px rgba(255, 255, 255, 0.3); /* Shadow on hover with additional glow */
 }
 
 /* Navigation for mobile devices */
@@ -454,7 +489,7 @@ button:disabled {
         max-width: 300px; /* Maximum width */
         flex-direction: column; /* Column layout */
         background: rgba(10, 10, 10, 0.98); /* Dark background */
-        border: 1px solid rgba(255, 255, 255, 0.1); /* Border */
+        border: var(--border-subtle); /* Border */
         border-radius: 0 0 4px 0; /* Rounded corners */
         padding: 0.5rem; /* Padding */
         gap: 0; /* No gap */
@@ -521,7 +556,7 @@ button:disabled {
     padding: calc(var(--spacing-unit) * 1.5);
     margin: var(--spacing-unit) 0;
     border: .5px solid rgba(255, 255, 255, 0.183);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-md);
     min-height: 200px;
     width: 100%;
     max-width: 100%;
@@ -550,8 +585,8 @@ button:disabled {
     margin: var(--spacing-unit) 0;
     padding: var(--spacing-unit);
     background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    border: var(--border-subtle);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
 } 
 
@@ -603,7 +638,7 @@ button:disabled {
 .morse-reference {
     background: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
     padding: 15px; /* Increase padding for better spacing */
-    border-radius: 8px; /* Rounded corners for aesthetic */
+    border-radius: var(--radius-lg); /* Rounded corners for aesthetic */
     font-family: var(--font-primary); /* Use primary font for consistency */
     color: var(--color-secondary);  /* Secondary color for contrast */
     border-top: 2px solid var(--color-accent); /* Highlighted top border */
@@ -611,7 +646,7 @@ button:disabled {
     width: 100%; /* Full width */
     margin-bottom: var(--spacing-unit); /* Add bottom margin */
     overflow-y: auto; /* Enable scrolling for overflow content */
-    border: 1px solid rgba(255, 255, 255, 0.1); /* Add subtle border */
+    border: var(--border-subtle); /* Add subtle border */
     box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3); /* Add inner shadow */
     position: relative; /* Ensure proper positioning */
 }
@@ -677,7 +712,7 @@ button:disabled {
     border: 1px solid var(--color-accent);
     color: var(--color-text);
     padding: 0.5rem 1rem;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 0.9rem;
     cursor: pointer;
     transition: var(--transition-base);
@@ -713,11 +748,6 @@ button:disabled {
 
 .star.blink {
     animation: morseBlinkAnimation 0.5s infinite;
-}
-
-@keyframes blink {
-    0%, 50%, 100% { opacity: 1; }
-    25%, 75% { opacity: 0; }
 }
 
 @keyframes morseBlinkAnimation {
@@ -822,11 +852,11 @@ button:disabled {
 /* ========================================================================== */
 .dictionary-entry {
     background-color: rgba(65, 64, 63, 0.126);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     padding: calc(var(--spacing-unit) * 1.5);
     margin: var(--spacing-unit) 0;
     border: 0.5px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-md);
     transition: var(--transition-base);
     width: 100%;
 }
@@ -856,7 +886,7 @@ button:disabled {
     right: 15px;
     background: rgba(0, 0, 0, 0.8);
     padding: 10px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
     color: var(--color-text, #e0e0e0);
     cursor: pointer;
@@ -889,8 +919,7 @@ button:disabled {
         z-index: 1500;
     }
     
-    /* Standardize mobile navigation class */
-    .nav-links.show,
+    /* Standardize mobile navigation class (nav.js toggles .active) */
     .nav-links.active {
         opacity: 1;
         visibility: visible;
@@ -989,9 +1018,9 @@ button:disabled {
 .works-cited {
     background: rgba(255, 255, 255, 0.05); /* Semi-transparent background */
     padding: calc(var(--spacing-unit) * 1.5); /* Reduced padding */
-    border-radius: 8px; /* Rounded corners */
+    border-radius: var(--radius-lg); /* Rounded corners */
     margin: calc(var(--spacing-unit)); /* Margin */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Shadow */
+    box-shadow: var(--shadow-md); /* Shadow */
     width: 100%;
 }
 
